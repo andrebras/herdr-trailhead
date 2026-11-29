@@ -82,6 +82,9 @@ To make `preview.png` again, run Herdr on a scratch setup so your own stays unto
 2. Put Herdr's folder inside that home (`/private/tmp/thp/home/.config/herdr-app`), because mods read only inside the home folder. Copy `mods/trailhead` into it, with a `trailhead.json` whose `roots` point at the repos, and a `shared.json` of `{"frame.welcomed": "skipped"}` so the first-run welcome stays closed.
 3. Start the window with `HOME`, `HERDR_APP_HOME`, `XDG_STATE_HOME` and `HC_SESSION` all set for the scratch setup, so it also gets its own herdr-core.
 4. Open the popup with `herdr-app do mod.open '{"name":"trailhead"}'`, save the window with `herdr-app shot`, and crop the PNG to the popup. Quit with `herdr-app do app.quit`, with the same variables set.
+5. `app.quit` closes the window but leaves the scratch herdr-core running. Stop it with `hc server stop`, with the same variables set (check `hc server status` first: without them, it would stop your own core). Then delete the scratch home.
+
+`demo.gif` is made the same way. A mod can't receive keys sent from outside, so the states are staged in the scratch copy of the mod only, never in the repo: a timer there reads a small state file and sets the typed text, the selection and the filters, and a fake second machine stands in for `@`. One `herdr-app shot` per state, each cropped to the popup, is joined with ImageMagick: `magick` with a delay per frame, `-loop 0`, `-layers Optimize` and a limited palette.
 
 ## License
 
