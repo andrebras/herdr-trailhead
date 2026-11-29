@@ -84,7 +84,7 @@ To make `preview.png` again, run Herdr on a scratch setup so your own stays unto
 4. Open the popup with `herdr-app do mod.open '{"name":"trailhead"}'`, save the window with `herdr-app shot`, and crop the PNG to the popup. Quit with `herdr-app do app.quit`, with the same variables set.
 5. `app.quit` closes the window but leaves the scratch herdr-core running. Stop it with `hc server stop`, with the same variables set (check `hc server status` first: without them, it would stop your own core). Then delete the scratch home.
 
-`demo.gif` is made the same way. A mod can't receive keys sent from outside, so the states are staged in the scratch copy of the mod only, never in the repo: a timer there reads a small state file and sets the typed text, the selection and the filters, and a fake second machine stands in for `@`. One `herdr-app shot` per state, each cropped to the popup, is joined with ImageMagick: `magick` with a delay per frame, `-loop 0`, `-layers Optimize` and a limited palette.
+`demo.gif` is made the same way. A mod can't receive keys sent from outside, so the states are staged in the scratch copy of the mod only, never in the repo: a timer there reads a small state file and sets the typed text, the selection and the filters, and a fake second machine stands in for `@`. Set `"appearance": "dark"` in the scratch `settings.json` so the frames use the dark theme. One `herdr-app shot` per state, each cropped to the popup and set as a card on a dark background, is joined with ImageMagick: `magick` with a delay per frame, `-loop 0`, `-layers Optimize` and a limited palette.
 
 ## License
 
