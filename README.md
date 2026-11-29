@@ -3,31 +3,20 @@
 [![CI](https://github.com/andrebras/herdr-trailhead/actions/workflows/ci.yml/badge.svg)](https://github.com/andrebras/herdr-trailhead/actions/workflows/ci.yml)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
 
-**Cmd+O, a few letters, Enter: you are in that project's space.** Trailhead is a project picker for the [Herdr](https://herdr.dev) desktop app. It finds your git repos and worktrees on its own, and takes you to the project's open space, or makes one in its folder.
+**Cmd+O, a few letters, Enter: you are in that project's space.** Trailhead is a project picker for the [Herdr](https://herdr.dev) desktop app. It finds your git repos and worktrees, and opens the project's space or makes one.
 
 <p align="center">
-  <img src="preview.png" width="640" alt="Trailhead's popup: a search field over a list of projects. acme-web, the project used before, is first and selected. Worktrees show their repo and branch, such as acme-web › fix-login and billing-api › invoice-pdf. Open spaces have a dot, and each row shows its kind (repo, worktree or folder) and how long ago it last changed. The footer lists the keys, including Tab for worktrees.">
+  <img src="demo.gif" width="640" alt="Trailhead in use: Cmd+O opens the list with the previous project first; typing chk finds acme-web › new-checkout; Tab shows acme-web and its worktrees; @dev and Space show only the devbox machine's projects; Backspace removes each filter.">
 </p>
 
 ## Why Trailhead
 
-- **It finds your projects, with nothing to install.** It searches your code folders for git repos and worktrees by itself. [zoxide](https://github.com/ajeetdsouza/zoxide), a tool that ranks the folders you visit, is optional and only sharpens the order.
-- **The list is there at once.** The list from your last open draws in the popup's first frame. Then the folders are read again, and rows update in place without moving your selection.
-- **It never closes anything.** Enter goes to the project's open space, or makes a new one. Trailhead never asks Herdr to close a space.
-- **Cmd+O, Enter jumps back.** With nothing typed, the project you were in before is first and selected.
-- **`@` shows one machine's projects.** Herdr can connect to other machines. Trailhead lists their projects too, and `@` narrows the list to one of them.
-- **Worktrees show their branch.** A git worktree is a second folder of the same repo, checked out on another branch. Trailhead shows it as `acme-web › fix-login`, and typing part of the branch finds it.
-- **Cmd+Enter starts your agent there.** It opens the project and runs `claude`, or the coding agent you choose, in it.
-
-Each row also shows its space's agent status as a coloured dot, its kind and how long ago it last changed.
-
-## Worktrees by branch
-
-Tab on a repo that has worktrees, or on one of its worktrees, shows only that repo and its worktrees. The repo comes first, then each worktree by its branch. On this computer, worktrees inside the repo or in hidden folders, such as `.claude/worktrees/`, are listed too, from git's own record of them. Backspace in an empty search removes the repo filter.
-
-<p align="center">
-  <img src="preview-worktrees.png" width="640" alt="Trailhead narrowed to one repo: an acme-web › pill in the search field, then the acme-web repo, and under it its worktrees fix-login, new-checkout and dark-mode, each with its age.">
-</p>
+- **Nothing to set up.** It searches your code folders itself. [zoxide](https://github.com/ajeetdsouza/zoxide), a tool that ranks the folders you visit, is optional.
+- **Instant.** The list from last time draws at once, then updates in place without moving your selection.
+- **Jump back.** With nothing typed, the project you were in before is first, so Cmd+O, Enter takes you back.
+- **Worktrees by branch.** A git worktree is a second folder of the same repo, on another branch. It shows as `acme-web › fix-login`.
+- **Other machines.** It lists projects on the machines Herdr connects to; `@` picks one.
+- **Never closes anything.** Enter opens or makes a space. Cmd+Enter also starts `claude`, or your agent, there.
 
 ## Install
 
@@ -45,35 +34,35 @@ cp -R herdr-trailhead/mods/trailhead ~/.config/herdr-app/mods/
 herdr-app check ~/.config/herdr-app/mods/trailhead
 ```
 
-Then bind a key in the `global` section of `~/.config/herdr-app/keys.json`. Herdr's default keys leave both of these free:
+Then bind a key in the `global` section of `~/.config/herdr-app/keys.json`. Herdr's default keys leave both free:
 
 ```text
 "cmd-o": "mod.open:trailhead"        macOS
 "ctrl-alt-o": "mod.open:trailhead"   Linux and Windows
 ```
 
-Herdr's command palette has it too, as "Open a project". If you set `HERDR_APP_HOME`, use that folder instead of `~/.config/herdr-app`. To update, replace `mods/trailhead` with a fresh copy; your settings live outside it.
+Herdr's command palette also has it, as "Open a project". With `HERDR_APP_HOME` set, use that folder instead. To update, copy `mods/trailhead` again; settings live outside it.
 
 ## Keys
 
-| Key                                             | What it does                                                    |
-| ----------------------------------------------- | --------------------------------------------------------------- |
-| Enter, or a click                               | Go to the project's space, or make one in its folder            |
-| Alt+Enter or Shift+Enter                        | Make a new space there, even if one is open                     |
-| Cmd+Enter (Ctrl+Enter on Linux/Windows)         | Go there and start your agent, in a new tab or a new space      |
-| ↑ ↓, Ctrl+P / Ctrl+N                            | Move the selection                                              |
-| Type a path, such as `~/code/app`               | List that folder first, so Enter opens a space there            |
-| `@`, then Space, Tab or Enter on a machine      | Show only that machine's projects (`@dev` narrows the machines) |
-| A click on a row's machine                      | Show only that machine's projects                               |
-| Tab on a repo with worktrees, or on one of them | Show only that repo and its worktrees                           |
-| Backspace in an empty search                    | Remove the repo filter, then the machine filter                 |
-| Esc                                             | Close                                                           |
+| Key                                     | What it does                           |
+| --------------------------------------- | -------------------------------------- |
+| Enter, or a click                       | Go to the project's space, or make one |
+| Alt+Enter or Shift+Enter                | Make a new space, even if one is open  |
+| Cmd+Enter (Ctrl+Enter on Linux/Windows) | Go there and start your agent          |
+| ↑ ↓, Ctrl+P / Ctrl+N                    | Move the selection                     |
+| Esc                                     | Close                                  |
+| **Filters**                             |                                        |
+| A path, such as `~/code/app`            | Open any folder                        |
+| Tab on a repo with worktrees, or on one | Only that repo and its worktrees       |
+| `@dev`, then Space, Tab or Enter        | Only that machine's projects           |
+| Backspace in an empty search            | Remove the filter                      |
 
-The popup's bottom line shows these keys for your platform. `@` and the Machine column work only while another machine is connected; with none, `@` is just a letter. The Tab hint shows only when the selected row has worktrees.
+`@` filters only while another machine is connected. A click on a row's machine name filters to it too.
 
 ## Settings
 
-Settings live in `~/.config/herdr-app/trailhead.json`, outside the mod's folder, so updates never reset them. Every key is optional. Trailhead reads the file each time it opens.
+Settings live in `~/.config/herdr-app/trailhead.json`, so updates never reset them. Every key is optional.
 
 ```json
 {
@@ -85,43 +74,46 @@ Settings live in `~/.config/herdr-app/trailhead.json`, outside the mod's folder,
 }
 ```
 
-| Setting   | Default                   | What it does                                                               |
-| --------- | ------------------------- | -------------------------------------------------------------------------- |
-| `roots`   | the code folders you have | Folders searched for git repos and worktrees                               |
-| `depth`   | `3`                       | How many levels below each root to search, from 1 to 6                     |
-| `folders` | `[]`                      | Folders listed as they are, git or not                                     |
-| `agent`   | `["claude"]`              | What Cmd+Enter starts, as a list: `["codex"]`, `["~/bin/start-work"]`      |
-| `zoxide`  | `"auto"`                  | `"auto"` uses zoxide's ranking when it is installed; `"off"` never runs it |
+| Setting   | Default                   | What it does                             |
+| --------- | ------------------------- | ---------------------------------------- |
+| `roots`   | the code folders you have | Folders searched for repos and worktrees |
+| `depth`   | `3`                       | Levels below each root to search, 1 to 6 |
+| `folders` | `[]`                      | Folders listed as they are, git or not   |
+| `agent`   | `["claude"]`              | What Cmd+Enter starts                    |
+| `zoxide`  | `"auto"`                  | `"off"` never runs zoxide                |
 
-Without `roots`, Trailhead searches whichever of these exist: `~/code`, `~/projects`, `~/src`, `~/dev`, `~/Developer`, `~/work`, `~/git`, `~/repos` and `~/Lab` (and `~/Code`, `~/Projects`). A bad value, or a root you set that is missing or can't be read, shows as one red line at the top of the popup; a bad value falls back to its default.
+A bad value, or a root it can't read, shows as a red line in the popup.
 
 ## How it compares
 
-Several pickers exist for Herdr, and each suits a different habit:
+- [herdr-app-navigator](https://github.com/alizdavoodi/herdr-app-navigator) lists spaces, agents and zoxide's folders, so it needs zoxide on each machine.
+- [project-finder](https://github.com/mike-bronner/herdr-plugin-project-finder) lists repos under one root, ticking the open ones. Enter also closes the projects you untick.
+- [Sesh for Herdr](https://github.com/fullerzz/herdr-plugin-sesh) lists spaces, sessions from a TOML file and zoxide's folders, with live previews. It needs its `herdr-sesh` program installed.
+- [herdr-navigator](https://github.com/thanhdat77/herdr-navigator) searches workspaces, agents and projects, for Herdr in the terminal, not the desktop app.
 
-- [herdr-app-navigator](https://github.com/alizdavoodi/herdr-app-navigator) is a desktop mod that lists open spaces, agents and zoxide's folders, on this computer and on connected machines. Folders come from zoxide, so it needs zoxide on each machine you want listed.
-- [project-finder](https://github.com/mike-bronner/herdr-plugin-project-finder) lists git repos and worktrees under one root folder, with a tick on each open one. Enter makes the ticked rows the open set, so it also closes the open projects you untick.
-- [Sesh for Herdr](https://github.com/fullerzz/herdr-plugin-sesh) lists open spaces, sessions you describe in a TOML file, and zoxide's folders, with a live preview of each terminal. Its desktop mod needs its `herdr-sesh` program built and on your `PATH`.
-- [herdr-navigator](https://github.com/thanhdat77/herdr-navigator) searches workspaces, agents, projects, sessions and more. It is a plugin for Herdr in the terminal, not a mod for the desktop app.
+Trailhead finds projects on disk with nothing else to install, and never closes anything.
 
-Trailhead is for finding projects on disk with nothing else to set up, and opening them without ever closing anything.
+<details>
+<summary><strong>How it works</strong></summary>
 
-## How it works
-
-- **Finding.** It walks each root up to `depth` levels. A folder with a `.git` folder is a repo; one with a `.git` file is a worktree. It skips hidden folders and `node_modules`, never looks inside a repo, and stops after 5,000 folders. Then it reads git's own list of each repo's worktrees, which also finds those inside a repo or in a hidden folder.
-- **Last change.** The time of the last entry in the repo's reflog, git's log of where its branches pointed: a commit, checkout or pull.
-- **Opening.** The list from last time draws in the first frame. Then the folders are read again, and rows update in place without moving your selection.
-- **Order.** With nothing typed: the previous project, your open spaces, recent picks, then the rest by last change, and the current space last. Typed: a fuzzy match on the name, then on the path, with open spaces, recent picks and zoxide breaking ties. It shows the best 12 rows.
-- **Other machines.** Through Herdr, it runs one small `sh` script on each connected machine, with the same roots and depth and a 2-second limit. Missing roots are skipped quietly there. Their rows show no age. They hide while the machine can't be reached, and leave the list when you remove it from Herdr.
+- **Finding.** It walks each root `depth` levels down: a `.git` folder marks a repo, a `.git` file a worktree. It skips hidden folders and `node_modules`, and stops after 5,000 folders. Git's own list of each repo's worktrees adds those in hidden folders, such as `.claude/worktrees/`.
+- **Last change.** The last entry in the repo's reflog, git's log of commits, checkouts and pulls.
+- **Order.** Empty search: the previous project, open spaces, recent picks, the rest by last change. Typed: a fuzzy match on the name, then the path. It shows the best 12 rows.
+- **Other machines.** Through Herdr, it runs one small `sh` script on each connected machine, with a 2-second limit. Their rows show no age, and hide while the machine can't be reached.
 
 [RECIPE.md](RECIPE.md) has the full rules.
 
-## What it reads and runs
+</details>
 
-- **Reads:** `trailhead.json` in Herdr's folder, the folder names under your roots, the `.git` entries and reflogs of the repos it finds, and the `HEAD` file that names each worktree's branch. Herdr lets mods read only inside your home folder.
-- **Runs:** `zoxide query -ls` once per open, when zoxide is installed. On Cmd+Enter, `command -v` (`where` on Windows) to check that the agent is installed. On each other machine, the `sh` script above.
-- **Asks Herdr to:** select a space, make a space or add a tab. Nothing else, and never to close anything.
-- **Stores:** your recent picks and the last list it found, in the mod's storage in Herdr's folder. It makes no network requests.
+<details>
+<summary><strong>What it reads and runs</strong></summary>
+
+- **Reads:** `trailhead.json`, the folder names under your roots, and each repo's `.git` entries, reflog and worktree `HEAD` files. Herdr lets mods read only inside your home folder.
+- **Runs:** `zoxide query -ls` when zoxide is installed; `command -v` (`where` on Windows) on Cmd+Enter, to check the agent is installed; the `sh` script above on other machines.
+- **Asks Herdr to:** select a space, make a space or add a tab. Never to close anything.
+- **Stores:** your recent picks and the last list, in the mod's storage. It makes no network requests.
+
+</details>
 
 ## More
 
