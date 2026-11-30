@@ -3,12 +3,13 @@
 
 import { projectKey, spaceKey } from "./keys.js";
 import { makePaths } from "./paths.js";
+import { age } from "./match.js";
 
 /**
  * The parts of a space, a terminal and a machine that Trailhead uses (Herdr's SpaceInfo,
  * PaneInfo and machines() entries have more).
  * @typedef {{ id: string, name: string, folder: string, machine: string | null, active: boolean,
- *   status: "working" | "blocked" | "done" | "idle" | null, tabs: { id: string, active: boolean }[] }} Space
+ *   status: "working" | "blocked" | "done" | "idle" | null, tabs: { id: string, active: boolean, working_since?: number | null }[] }} Space
  * @typedef {{ tab: string, cwd: string | null, focused: boolean }} Pane
  * @typedef {{ name: string | null, layout: string }} Machine
  * @typedef {{ space: Space, folders: string[] }} OpenSpace
@@ -43,6 +44,25 @@ export function openSpaces(spaces, panes) {
     );
     return { space, folders: [...new Set(folders)] };
   });
+}
+
+/**
+ * What a space's agents are doing, in words, for its row: "needs you" when one waits for
+ * you, "done" when one finished while you weren't looking, "working 4m" while one works
+ * (since the earliest of them started; just "working" in its first minute), else "".
+ * @param {Space} space
+ * @param {number} now milliseconds since the epoch
+ * @returns {string}
+ */
+export function statusText(space, now) {
+  if (space.status === "blocked") return "needs you";
+  if (space.status === "done") return "done";
+  if (space.status !== "working") return "";
+  const since = space.tabs
+    .map((t) => t.working_since)
+    .filter(/** @returns {n is number} */ (n) => typeof n === "number");
+  const seconds = since.length > 0 ? (now - Math.min(...since)) / 1000 : 0;
+  return seconds < 60 ? "working" : `working ${age(seconds)}`;
 }
 
 /**
