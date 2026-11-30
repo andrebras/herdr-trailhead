@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- Trailhead is now under the MIT License. The code it began with from herdr-app keeps its Apache 2.0 license; NOTICE says which.
+
 ## [0.2.0] - 2026-11-28
 
 ### Added

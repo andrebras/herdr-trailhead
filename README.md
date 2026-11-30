@@ -1,7 +1,7 @@
 # Trailhead
 
 [![CI](https://github.com/andrebras/herdr-trailhead/actions/workflows/ci.yml/badge.svg)](https://github.com/andrebras/herdr-trailhead/actions/workflows/ci.yml)
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 **Cmd+O, a few letters, Enter: you are in that project's space.** Trailhead is a project picker for the [Herdr](https://herdr.dev) desktop app. It finds your git repos and worktrees, and opens the project's space or makes one.
 
@@ -121,4 +121,4 @@ Trailhead finds projects on disk with nothing else to install, and never closes 
 - [CHANGELOG.md](CHANGELOG.md): what changed in each version.
 - [CONTRIBUTING.md](CONTRIBUTING.md): set up, run the checks, send a change.
 - [SECURITY.md](SECURITY.md): report a vulnerability privately.
-- [Apache License 2.0](LICENSE).
+- [MIT License](LICENSE). It began as code from herdr-app, which is Apache 2.0: see [NOTICE](NOTICE).

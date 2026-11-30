@@ -88,4 +88,4 @@ To make `preview.png` again, run Herdr on a scratch setup so your own stays unto
 
 ## License
 
-By contributing, you agree that your contributions are licensed under the [Apache License 2.0](LICENSE), the same license as the project.
+By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE), the same license as the project.
