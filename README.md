@@ -6,7 +6,7 @@
 **Cmd+O, a few letters, Enter: you are in that project's space.** Trailhead is a project picker for the [Herdr](https://herdr.dev) desktop app. It finds your git repos and worktrees, and opens the project's space or makes one.
 
 <p align="center">
-  <img src="demo.gif" width="640" alt="Trailhead in use: Cmd+O opens the list with the previous project first; typing chk finds acme-web › new-checkout; Tab shows acme-web and its worktrees; @dev and Space show only the devbox machine's projects; Backspace removes each filter.">
+  <img src="demo.gif" width="640" alt="Trailhead in use: Cmd+O opens the list with the previous project first, its agent working for 4 minutes, and the blog space's agent waiting for you; typing chk finds acme-web › new-checkout; Tab shows acme-web and its worktrees; @dev and Space show only the devbox machine's projects; Backspace removes each filter.">
 </p>
 
 ## Why Trailhead
@@ -14,6 +14,7 @@
 - **Nothing to set up.** It searches your code folders itself. [zoxide](https://github.com/ajeetdsouza/zoxide), a tool that ranks the folders you visit, is optional.
 - **Instant.** The list from last time draws at once, then updates in place without moving your selection.
 - **Jump back.** With nothing typed, the project you were in before is first, so Cmd+O, Enter takes you back.
+- **See your agents.** An open space's row says what its agent is doing, in Herdr's colours: `working 4m`, `needs you` or `done`.
 - **Worktrees by branch.** A git worktree is a second folder of the same repo, on another branch. It shows as `acme-web › fix-login`.
 - **Other machines.** It lists projects on the machines Herdr connects to; `@` picks one.
 - **Never closes anything.** Enter opens or makes a space. Cmd+Enter also starts `claude`, or your agent, there.
