@@ -3,7 +3,7 @@
   "version": "0.2.0",
   "private": true,
   "description": "Project picker for the Herdr desktop app",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "repository": "github:andrebras/herdr-trailhead",
   "type": "module",
   "engines": {
