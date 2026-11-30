@@ -4,7 +4,7 @@
 // makes a new space even if one is open; Cmd+Enter (Ctrl+Enter on Linux and Windows) also
 // starts the agent there. With nothing typed: the project you were in before (so Enter jumps
 // back), open spaces, recent picks, the rest by last change, and the current space last.
-// Each row shows its space's agent status, its kind (repo, worktree, folder) and when it last
+// Each row shows its space's agent status (a dot, and in words: working 4m, needs you, done), its kind (repo, worktree, folder) and when it last
 // changed (its reflog's last entry: a commit, checkout or pull). A typed path to a folder
 // (~/code/foo) opens that folder. It never makes folders and never closes a space.
 //
@@ -50,7 +50,16 @@ import { keptText, readKept } from "./kept.js";
 import { loadSettings, DEFAULTS } from "./settings.js";
 import { command, installedCheck, checkedProgram } from "./actions.js";
 import { findScript, parseFound, scanProblem } from "./remote.js";
-import { openSpaces, spaceFor, buildRows, onListedMachines, preparer, pathRows, isTyped } from "./spaces.js";
+import {
+  openSpaces,
+  spaceFor,
+  buildRows,
+  onListedMachines,
+  preparer,
+  pathRows,
+  isTyped,
+  statusText,
+} from "./spaces.js";
 import { findProjects, lastChange, projectNames } from "./discover.js";
 import { readRecent, withPick } from "./recent.js";
 import { projectKey } from "./keys.js";
@@ -560,8 +569,19 @@ export default class Trailhead extends View {
         .text_color(t.dim)
         .child(isTyped(r) ? "+" : "");
     };
+    // An open space says what its agents are doing, in their colour; otherwise the row's kind.
+    const spaceOf = (/** @type {Shown} */ r) => (isTyped(r) || isMachine(r) ? undefined : r.space);
+    const statusWord = (/** @type {Shown} */ r) => {
+      const space = spaceOf(r);
+      return space ? statusText(space, Date.now()) : "";
+    };
     const kindText = (/** @type {Shown} */ r) =>
-      isTyped(r) ? (missing ? "no such folder" : "open folder") : r.kind === "space" ? "" : r.kind;
+      isTyped(r) ? (missing ? "no such folder" : "open folder") : statusWord(r) || (r.kind === "space" ? "" : r.kind);
+    const kindColor = (/** @type {Shown} */ r) => {
+      if (isTyped(r)) return missing ? t.blocked : t.muted;
+      const s = spaceOf(r)?.status;
+      return s && statusWord(r) ? t[s] : t.muted;
+    };
     // The name (a worktree's repo › branch), with the letters that match what you typed in the
     // accent colour.
     const typed = (choosing ?? this.filter.trim()).toLowerCase();
@@ -627,14 +647,7 @@ export default class Trailhead extends View {
         .child(dot(r))
         .child(name(r))
         .when(machineColumn, (el) => el.child(machineCell(r, i)))
-        .child(
-          div()
-            .w(72)
-            .flex_none()
-            .text_size(11)
-            .text_color(isTyped(r) && missing ? t.blocked : t.muted)
-            .child(kindText(r)),
-        )
+        .child(div().w(72).flex_none().text_size(11).truncate().text_color(kindColor(r)).child(kindText(r)))
         .child(
           div()
             .w(36)

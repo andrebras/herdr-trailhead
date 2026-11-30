@@ -1,6 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { openSpaces, spaceFor, buildRows, onListedMachines, preparer, pathRows } from "../mods/trailhead/spaces.js";
+import {
+  openSpaces,
+  spaceFor,
+  buildRows,
+  onListedMachines,
+  preparer,
+  pathRows,
+  statusText,
+} from "../mods/trailhead/spaces.js";
 import { makePaths } from "../mods/trailhead/paths.js";
 import { projectKey } from "../mods/trailhead/keys.js";
 import { ordered } from "../mods/trailhead/match.js";
@@ -148,4 +156,17 @@ test("a typed path shows that folder first, then the projects inside it", () => 
   );
   assert.equal(pathRows(rows, "/Users/sam/Code", paths, 12)[0].kind, "typed");
   assert.equal(pathRows(rows, "/Users/sam/notes", paths, 12)[0].kind, "repo");
+});
+
+test("an open space says what its agents are doing", () => {
+  const now = 1_700_000_000_000;
+  const tab = (working_since) => ({ id: "t", active: true, working_since });
+  assert.equal(statusText(space("s", "/h", { status: "blocked" }), now), "needs you");
+  assert.equal(statusText(space("s", "/h", { status: "done" }), now), "done");
+  assert.equal(statusText(space("s", "/h", { status: "idle" }), now), "");
+  assert.equal(statusText(space("s", "/h"), now), "");
+  assert.equal(statusText(space("s", "/h", { status: "working", tabs: [tab(now - 30_000)] }), now), "working");
+  const two = [tab(now - 4 * 60_000), tab(now - 9 * 60_000), tab(null)];
+  assert.equal(statusText(space("s", "/h", { status: "working", tabs: two }), now), "working 9m");
+  assert.equal(statusText(space("s", "/h", { status: "working" }), now), "working");
 });
