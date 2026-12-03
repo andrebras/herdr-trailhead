@@ -142,7 +142,8 @@ export function best(rows, f, shown, display, recent = [], zoxide = new Map()) {
 
 // With nothing typed, so Cmd+O then Enter jumps back to the project you were in before:
 // 1. the newest recent pick that isn't the current space (it starts selected);
-// 2. the other open spaces, in the sidebar's order;
+// 2. the other open spaces: those whose agent needs you, then done, then working, then the
+//    rest; the sidebar's order within each;
 // 3. the other recent picks, newest first;
 // 4. the rest, most recently changed first; those with no known change last, by name;
 // 5. the current space, last (going to it would change nothing).
@@ -180,10 +181,23 @@ export function ordered(rows, recent, current = null, limit = Infinity) {
     groups[0].push(previous);
     for (const g of [1, 2]) groups[g] = groups[g].filter((x) => x !== previous);
   }
+  groups[1].sort((a, b) => urgency(a.r) - urgency(b.r) || a.i - b.i);
   groups[2].sort((a, b) => (a.at ?? 0) - (b.at ?? 0));
   const head = [...groups[0], ...groups[1], ...groups[2]];
   const rest = firstOf(groups[3], Math.max(0, limit - head.length), byChange);
   return [...head, ...rest, ...groups[4]].slice(0, limit).map((x) => x.r);
+}
+
+/** An open space's agent status, most in need of a look first; see `ordered`. */
+const URGENCY = ["blocked", "done", "working"];
+
+/**
+ * Where a row's space status puts it among the open spaces: needs you, done, working, the rest.
+ * @param {Row} r
+ */
+function urgency(r) {
+  const at = URGENCY.indexOf(r.space?.status ?? "");
+  return at < 0 ? URGENCY.length : at;
 }
 
 /**
