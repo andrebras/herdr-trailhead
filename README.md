@@ -13,7 +13,7 @@
 
 - **Nothing to set up.** It searches your code folders itself. [zoxide](https://github.com/ajeetdsouza/zoxide), a tool that ranks the folders you visit, is optional.
 - **Instant.** The list from last time draws at once, then updates in place without moving your selection.
-- **Jump back.** With nothing typed, the project you were in before is first, so Cmd+O, Enter takes you back.
+- **Jump back.** With nothing typed, the space you were in before is first, so Cmd+O, Enter takes you back. Once you close that space, it no longer is.
 - **See your agents.** An open space's row says what its agent is doing, in Herdr's colours: `working 4m`, `needs you` or `done`. With nothing typed, the spaces that need you, then the done and working ones, come right after the project you were in before.
 - **Worktrees by branch.** A git worktree is a second folder of the same repo, on another branch. It shows as `acme-web › fix-login`.
 - **Other machines.** It lists projects on the machines Herdr connects to; `@` picks one.

@@ -56,11 +56,23 @@ const row = (name, extra = {}) => ({ name, path: `/home/sam/code/${name}`, ...ex
 
 const at = (name) => `/home/sam/code/${name}`;
 
-test("with nothing typed: the previous pick, open spaces, other recent picks, then the rest", () => {
-  const rows = [row("zinnia"), row("maple", { space: { id: "s1" } }), row("birch"), row("cedar"), row("aspen")];
+test("with nothing typed: the previous space, open spaces, other recent picks, then the rest", () => {
+  const space = (name) => row(name, { space: { id: name } });
+  const rows = [row("zinnia"), space("maple"), row("birch"), space("cedar"), row("aspen")];
   assert.deepEqual(
     ordered(rows, [at("cedar"), at("zinnia")]).map((r) => r.name),
     ["cedar", "maple", "zinnia", "aspen", "birch"],
+  );
+});
+
+test("a space you closed doesn't come back first: its project goes with the recent picks", () => {
+  const space = (name) => row(name, { space: { id: name } });
+  // You were in B, came to C, then closed B: B is a plain project row again.
+  const rows = [space("a"), row("b"), space("c"), row("d")];
+  const recent = [at("c"), at("b"), at("a")];
+  assert.deepEqual(
+    ordered(rows, recent, at("c")).map((r) => r.name),
+    ["a", "b", "d", "c"],
   );
 });
 

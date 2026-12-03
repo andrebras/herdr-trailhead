@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - With nothing typed, the open spaces whose agent needs you come first, then those that are done, then those working, then the idle ones. The project you were in before still comes first, so Cmd+O, Enter still takes you back.
 
+### Fixed
+
+- A space you closed no longer comes back first, ready for Cmd+O, Enter. Its project stays with the recent picks, after the open spaces.
+
 ## [0.2.0] - 2026-11-28
 
 ### Added

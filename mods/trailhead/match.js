@@ -141,10 +141,11 @@ export function best(rows, f, shown, display, recent = [], zoxide = new Map()) {
 }
 
 // With nothing typed, so Cmd+O then Enter jumps back to the project you were in before:
-// 1. the newest recent pick that isn't the current space (it starts selected);
+// 1. the newest recent pick that is an open space other than the current one (it starts
+//    selected); a space you closed is done with, so its project doesn't come back here;
 // 2. the other open spaces: those whose agent needs you, then done, then working, then the
 //    rest; the sidebar's order within each;
-// 3. the other recent picks, newest first;
+// 3. the other recent picks, newest first, the projects of closed spaces among them;
 // 4. the rest, most recently changed first; those with no known change last, by name;
 // 5. the current space, last (going to it would change nothing).
 // A pick of the current space's project doesn't count for its other spaces: you are there.
@@ -174,12 +175,12 @@ export function ordered(rows, recent, current = null, limit = Infinity) {
       continue;
     }
     const x = { r, i, at: recency(r, pick, here) };
-    if (x.at !== undefined && (previous === null || x.at < (previous.at ?? Infinity))) previous = x;
+    if (r.space && x.at !== undefined && (previous === null || x.at < (previous.at ?? Infinity))) previous = x;
     groups[r.space ? 1 : x.at !== undefined ? 2 : 3].push(x);
   }
   if (previous) {
     groups[0].push(previous);
-    for (const g of [1, 2]) groups[g] = groups[g].filter((x) => x !== previous);
+    groups[1] = groups[1].filter((x) => x !== previous);
   }
   groups[1].sort((a, b) => urgency(a.r) - urgency(b.r) || a.i - b.i);
   groups[2].sort((a, b) => (a.at ?? 0) - (b.at ?? 0));
