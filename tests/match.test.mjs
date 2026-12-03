@@ -204,3 +204,20 @@ test("zoxide only breaks ties between similar matches", () => {
     ["/b", "/a"],
   );
 });
+
+test("open spaces: needs you, then done, then working, then idle; the previous pick stays first", () => {
+  const space = (name, status) => row(name, { space: { id: name, status } });
+  const rows = [
+    space("idle", null),
+    space("busy", "working"),
+    space("prev", null),
+    space("finished", "done"),
+    space("stuck", "blocked"),
+    space("busy2", "working"),
+    row("other"),
+  ];
+  assert.deepEqual(
+    ordered(rows, [at("prev")]).map((r) => r.name),
+    ["prev", "stuck", "finished", "busy", "busy2", "idle", "other"],
+  );
+});

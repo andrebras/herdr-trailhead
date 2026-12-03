@@ -3,7 +3,7 @@
 // project's space, or make one there named after the folder. Alt+Enter (or Shift+Enter)
 // makes a new space even if one is open; Cmd+Enter (Ctrl+Enter on Linux and Windows) also
 // starts the agent there. With nothing typed: the project you were in before (so Enter jumps
-// back), open spaces, recent picks, the rest by last change, and the current space last.
+// back), open spaces (needs you, done, working, then idle), recent picks, the rest by last change, and the current space last.
 // Each row shows its space's agent status (a dot, and in words: working 4m, needs you, done), its kind (repo, worktree, folder) and when it last
 // changed (its reflog's last entry: a commit, checkout or pull). A typed path to a folder
 // (~/code/foo) opens that folder. It never makes folders and never closes a space.

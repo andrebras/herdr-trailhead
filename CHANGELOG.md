@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - An open space's row says what its agents are doing, in their colour: `working 4m`, `needs you` or `done`. Idle spaces still show their kind.
 
+### Changed
+
+- With nothing typed, the open spaces whose agent needs you come first, then those that are done, then those working, then the idle ones. The project you were in before still comes first, so Cmd+O, Enter still takes you back.
+
 ## [0.2.0] - 2026-11-28
 
 ### Added
