@@ -21,6 +21,8 @@
 
 ## Install
 
+Trailhead is tested on macOS and Linux. It is written to work on Windows too, but nobody has tried it there yet: if something is off, please [open an issue](https://github.com/andrebras/herdr-trailhead/issues).
+
 Give the coding agent you run in Herdr this line:
 
 ```text
