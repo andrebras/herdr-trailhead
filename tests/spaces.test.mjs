@@ -24,7 +24,7 @@ const space = (id, folder, extra = {}) => ({
   ...extra,
 });
 const project = (path, extra = {}) => ({ path, kind: "repo", name: path.split("/").pop(), ...extra });
-const prepare = (p) => ({ ...p, key: projectKey(p.machine, p.path), lname: p.name, lpath: p.path });
+const prepare = (p) => ({ ...p, key: projectKey(p.machine, p.path), label: p.name, lname: p.name, lpath: p.path });
 const here = [{ name: null, layout: "ready" }];
 const rowsOf = (spaces, projects, machines = here, panes = []) =>
   buildRows(openSpaces(spaces, panes), projects.map(prepare), {
@@ -73,10 +73,32 @@ test("projects with an open space show as that space; the rest as projects", () 
   assert.deepEqual(
     rows.map((r) => [r.name, r.kind, r.key]),
     [
-      ["s1", "space", "space::s1"],
+      ["s1", "repo", "space::s1"],
       ["web", "repo", "/h/web"],
     ],
   );
+});
+
+test("a space used in another project frees the one it was made in", () => {
+  // Made in tallyport, its terminal now in readout: it is readout's space, and tallyport
+  // shows as its own row, which Enter opens a new space for.
+  const panes = [{ tab: "readout-t", cwd: "/h/readout", focused: true }];
+  const rows = rowsOf(
+    [space("readout", "/h/tallyport")],
+    [project("/h/readout"), project("/h/tallyport")],
+    here,
+    panes,
+  );
+  assert.deepEqual(
+    rows.map((r) => [r.name, r.kind, r.pkey]),
+    [
+      ["readout", "repo", "/h/readout"],
+      ["tallyport", "repo", "/h/tallyport"],
+    ],
+  );
+  const open = openSpaces([space("readout", "/h/tallyport")], panes);
+  assert.equal(spaceFor("/h/tallyport", open, null, "/"), undefined);
+  assert.equal(spaceFor("/h/readout", open, null, "/")?.id, "readout");
 });
 
 test("spaceFor finds the space made in a folder, else one with a terminal inside it", () => {
@@ -135,6 +157,23 @@ test("a space in a worktree keeps the worktree's repo, and shows its branch", ()
     prepare: prep,
   });
   assert.equal(other.label, "s2");
+});
+
+test("a space renamed away from its project shows as the project, with its own name after", () => {
+  const prep = preparer(makePaths("/h").short);
+  const rows = (spaces) =>
+    buildRows(openSpaces(spaces, []), [prep(project("/h/tallyport"))], {
+      machines: here,
+      touched: new Map(),
+      sep: "/",
+      prepare: prep,
+    });
+  const [renamed] = rows([space("readout", "/h/tallyport")]);
+  assert.deepEqual([renamed.name, renamed.label], ["readout", "tallyport (readout)"]);
+  assert.ok(renamed.lname.startsWith("tallyport"));
+  // Named after its project, or not named at all, it shows the project's name once.
+  assert.equal(rows([space("Tallyport", "/h/tallyport")])[0].label, "Tallyport");
+  assert.equal(rows([space("x", "/h/tallyport", { name: "" })])[0].label, "tallyport");
 });
 
 test("a worktree with a known branch shows and matches as its repo and branch", () => {
