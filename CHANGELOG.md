@@ -17,7 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Fixed
 
 - A space you closed no longer comes back first, ready for Cmd+O, Enter. Its project stays with the recent picks, after the open spaces.
-- A space you renamed still shows and matches its project's name: a space called `readout` in the `tallyport` repo shows as `readout (tallyport)`, so typing `tallyport` finds it. Before, the project's name disappeared from the list.
+- A project with an open space you renamed shows under its own name again: a space called `readout` in the `tallyport` repo shows as `tallyport (readout)`, so typing `tallyport` finds it first. Before, the list only said `readout`, and typing `tallyport` often didn't find it.
 
 ## [0.2.0] - 2026-11-28
 

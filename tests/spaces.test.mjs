@@ -137,7 +137,7 @@ test("a space in a worktree keeps the worktree's repo, and shows its branch", ()
   assert.equal(other.label, "s2");
 });
 
-test("a space renamed away from its project still shows and matches the project's name", () => {
+test("a space renamed away from its project shows as the project, with its own name after", () => {
   const prep = preparer(makePaths("/h").short);
   const rows = (spaces) =>
     buildRows(openSpaces(spaces, []), [prep(project("/h/tallyport"))], {
@@ -147,8 +147,8 @@ test("a space renamed away from its project still shows and matches the project'
       prepare: prep,
     });
   const [renamed] = rows([space("readout", "/h/tallyport")]);
-  assert.deepEqual([renamed.name, renamed.label], ["readout", "readout (tallyport)"]);
-  assert.match(renamed.lname, /tallyport/);
+  assert.deepEqual([renamed.name, renamed.label], ["readout", "tallyport (readout)"]);
+  assert.ok(renamed.lname.startsWith("tallyport"));
   // Named after its project, or not named at all, it shows the project's name once.
   assert.equal(rows([space("Tallyport", "/h/tallyport")])[0].label, "Tallyport");
   assert.equal(rows([space("x", "/h/tallyport", { name: "" })])[0].label, "tallyport");

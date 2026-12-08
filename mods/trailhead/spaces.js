@@ -135,10 +135,10 @@ export function buildRows(open, projects, { machines, touched, sep, prepare }) {
       repo,
       branch: tree?.branch ?? null,
     });
-    // A space renamed away from its project also shows and matches the project's name, so
-    // typing the project's name still finds it: "readout (tallyport)".
+    // A space in a project shows as that project, so typing the project's name finds it
+    // first; a space renamed away from it adds its own name after: "tallyport (readout)".
     const renamed = project && row.label === row.name && row.name.toLowerCase() !== project.toLowerCase();
-    const named = renamed ? `${row.label} (${project})` : row.label;
+    const named = renamed ? `${project} (${row.name})` : row.label;
     // Keyed by its id, not its folder: two spaces can share a folder, or have none.
     return {
       ...row,
