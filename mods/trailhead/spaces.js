@@ -101,7 +101,7 @@ export function onListedMachines(projects, machines) {
 }
 
 /**
- * Every row: one per open space, then each project no open space is in. Projects on a machine
+ * Every row: one per open space, then each project no space's row stands for. Projects on a machine
  * that is gone or can't be reached now are left out: they couldn't be opened.
  * `prepare` makes a row ready for matching and gives it its project key.
  * @template {Project & { key: string, label: string }} P
@@ -162,8 +162,11 @@ export function buildRows(open, projects, { machines, touched, sep, prepare }) {
       touched: pkey ? (touched.get(pkey) ?? null) : null,
     };
   });
+  // A project is left out only when a space's row stands for it. A space with a tab in
+  // another project doesn't hide that one: its row still shows, and Enter goes to that space.
+  const taken = new Set(rows.map((r) => r.pkey));
   for (const p of shown) {
-    if (spaceFor(p.path, open, p.machine ?? null, sep)) continue;
+    if (taken.has(p.key)) continue;
     rows.push({ ...p, pkey: p.key, touched: touched.get(p.key) ?? null });
   }
   return rows;

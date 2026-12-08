@@ -101,6 +101,28 @@ test("a space used in another project frees the one it was made in", () => {
   assert.equal(spaceFor("/h/readout", open, null, "/")?.id, "readout");
 });
 
+test("a project with a terminal in another project's space still shows", () => {
+  // The space "work" is in a (its shown tab); its second tab is in b. Typing b must find b.
+  const tabs = [
+    { id: "t1", active: true },
+    { id: "t2", active: false },
+  ];
+  const panes = [
+    { tab: "t1", cwd: "/h/a", focused: true },
+    { tab: "t2", cwd: "/h/b", focused: true },
+  ];
+  const rows = rowsOf([space("work", "/h/a", { tabs })], [project("/h/a"), project("/h/b")], here, panes);
+  assert.deepEqual(
+    rows.map((r) => [r.name, r.pkey]),
+    [
+      ["work", "/h/a"],
+      ["b", "/h/b"],
+    ],
+  );
+  // Enter on b goes to that space, where b already is.
+  assert.equal(spaceFor("/h/b", openSpaces([space("work", "/h/a", { tabs })], panes), null, "/")?.id, "work");
+});
+
 test("spaceFor finds the space made in a folder, else one with a terminal inside it", () => {
   const open = openSpaces(
     [space("s1", "/h/app"), space("s2", "", { machine: "devbox" })],
