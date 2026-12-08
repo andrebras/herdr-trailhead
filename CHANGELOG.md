@@ -19,6 +19,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - A space you closed no longer comes back first, ready for Cmd+O, Enter. Its project stays with the recent picks, after the open spaces.
 - A project with an open space you renamed shows under its own name again: a space called `readout` in the `tallyport` repo shows as `tallyport (readout)`, so typing `tallyport` finds it first. Before, the list only said `readout`, and typing `tallyport` often didn't find it.
 - A space you made in one project and then used in another no longer hides the first one. Its terminal's folder now decides which project it is in; the folder it was made in counts only until a terminal reports one. So a space made in `tallyport` and working in `readout` is readout's, and typing `tallyport` shows tallyport, which Enter opens.
+- A project with a terminal in a tab of another project's space shows again when you type its name. Enter on it goes to that space.
 
 ## [0.2.0] - 2026-11-28
 
