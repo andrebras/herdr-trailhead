@@ -100,7 +100,7 @@ export function onListedMachines(projects, machines) {
  * Every row: one per open space, then each project no open space is in. Projects on a machine
  * that is gone or can't be reached now are left out: they couldn't be opened.
  * `prepare` makes a row ready for matching and gives it its project key.
- * @template {Project & { key: string }} P
+ * @template {Project & { key: string, label: string }} P
  * @param {OpenSpace[]} open
  * @param {P[]} projects
  * @param {{ machines: Machine[], touched: Map<string, number>, sep: string, prepare: (p: Project) => P }} how
@@ -114,6 +114,7 @@ export function buildRows(open, projects, { machines, touched, sep, prepare }) {
   // branch, as the worktree's own row does.
   const treeOf = new Map(shown.map((p) => [projectKey(p.machine, p.path), { repo: p.repo, branch: p.branch }]));
   const homeOf = new Map(shown.filter((p) => p.machine).map((p) => [p.machine, p.home]));
+  const nameOf = new Map(shown.map((p) => [projectKey(p.machine, p.path), p.name]));
   /** @type {(P & { space?: Space, pkey: string | null, touched: number | null })[]} */
   const rows = open.map(({ space, folders }) => {
     const machine = space.machine ?? null;
@@ -124,10 +125,25 @@ export function buildRows(open, projects, { machines, touched, sep, prepare }) {
     const home = homeOf.get(machine) ?? null;
     const tree = pkey ? treeOf.get(pkey) : undefined;
     const repo = tree?.repo ?? null;
-    const row = prepare({ kind, name: space.name, path, machine, home, repo, branch: tree?.branch ?? null });
+    const project = pkey ? nameOf.get(pkey) : undefined;
+    const row = prepare({
+      kind,
+      name: space.name || project || "",
+      path,
+      machine,
+      home,
+      repo,
+      branch: tree?.branch ?? null,
+    });
+    // A space renamed away from its project also shows and matches the project's name, so
+    // typing the project's name still finds it: "readout (tallyport)".
+    const renamed = project && row.label === row.name && row.name.toLowerCase() !== project.toLowerCase();
+    const named = renamed ? `${row.label} (${project})` : row.label;
     // Keyed by its id, not its folder: two spaces can share a folder, or have none.
     return {
       ...row,
+      label: named,
+      lname: named.toLowerCase(),
       space,
       key: spaceKey(machine, space.id),
       pkey,
