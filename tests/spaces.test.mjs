@@ -73,10 +73,32 @@ test("projects with an open space show as that space; the rest as projects", () 
   assert.deepEqual(
     rows.map((r) => [r.name, r.kind, r.key]),
     [
-      ["s1", "space", "space::s1"],
+      ["s1", "repo", "space::s1"],
       ["web", "repo", "/h/web"],
     ],
   );
+});
+
+test("a space used in another project frees the one it was made in", () => {
+  // Made in tallyport, its terminal now in readout: it is readout's space, and tallyport
+  // shows as its own row, which Enter opens a new space for.
+  const panes = [{ tab: "readout-t", cwd: "/h/readout", focused: true }];
+  const rows = rowsOf(
+    [space("readout", "/h/tallyport")],
+    [project("/h/readout"), project("/h/tallyport")],
+    here,
+    panes,
+  );
+  assert.deepEqual(
+    rows.map((r) => [r.name, r.kind, r.pkey]),
+    [
+      ["readout", "repo", "/h/readout"],
+      ["tallyport", "repo", "/h/tallyport"],
+    ],
+  );
+  const open = openSpaces([space("readout", "/h/tallyport")], panes);
+  assert.equal(spaceFor("/h/tallyport", open, null, "/"), undefined);
+  assert.equal(spaceFor("/h/readout", open, null, "/")?.id, "readout");
 });
 
 test("spaceFor finds the space made in a folder, else one with a terminal inside it", () => {

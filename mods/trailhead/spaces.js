@@ -27,7 +27,9 @@ export const isTyped = (r) => r.kind === "typed";
 
 /**
  * Each open space with its folders: where it is now first (its shown tab's focused terminal,
- * else its first), then its other terminals' folders, then where it was made.
+ * else its first), then its other terminals' folders. Where it was made counts only while no
+ * terminal reports a folder: a space made in one project and used in another (its terminal
+ * moved there) is in the second, and the first is free to show as its own row.
  * @param {Space[]} spaces
  * @param {Pane[]} panes
  * @returns {OpenSpace[]}
@@ -39,9 +41,10 @@ export function openSpaces(spaces, panes) {
     const mine = panes.filter((p) => tabs.has(p.tab) && p.cwd);
     const here = mine.filter((p) => p.tab === shown?.id);
     const now = (here.find((p) => p.focused) ?? here[0])?.cwd;
-    const folders = [now, ...mine.map((p) => p.cwd), space.folder].filter(
+    const cwds = [now, ...mine.map((p) => p.cwd)].filter(
       /** @returns {f is string} */ (f) => typeof f === "string" && f !== "",
     );
+    const folders = cwds.length > 0 ? cwds : space.folder ? [space.folder] : [];
     return { space, folders: [...new Set(folders)] };
   });
 }
@@ -66,8 +69,9 @@ export function statusText(space, now) {
 }
 
 /**
- * The space for a folder on a machine (null: this computer): made there, else one with a
- * terminal in it. `sep` is this computer's separator; other machines use "/".
+ * The space for a folder on a machine (null: this computer): one that is in it now, else one
+ * with any folder in it (see openSpaces). `sep` is this computer's separator; other machines
+ * use "/".
  * @param {string} path
  * @param {OpenSpace[]} open
  * @param {string | null} machine
@@ -76,11 +80,11 @@ export function statusText(space, now) {
  */
 export function spaceFor(path, open, machine, sep) {
   const mine = open.filter(({ space }) => (space.machine ?? null) === machine);
-  const made = mine.find(({ space }) => space.folder === path);
-  if (made) return made.space;
   const s = machine ? "/" : sep;
   const prefix = path.endsWith(s) ? path : `${path}${s}`;
-  return mine.find(({ folders }) => folders.some((cwd) => cwd === path || cwd.startsWith(prefix)))?.space;
+  const inside = (/** @type {string} */ cwd) => cwd === path || cwd.startsWith(prefix);
+  const now = mine.find(({ folders }) => folders.length > 0 && inside(folders[0]));
+  return (now ?? mine.find(({ folders }) => folders.some(inside)))?.space;
 }
 
 /**
@@ -115,11 +119,19 @@ export function buildRows(open, projects, { machines, touched, sep, prepare }) {
   const treeOf = new Map(shown.map((p) => [projectKey(p.machine, p.path), { repo: p.repo, branch: p.branch }]));
   const homeOf = new Map(shown.filter((p) => p.machine).map((p) => [p.machine, p.home]));
   const nameOf = new Map(shown.map((p) => [projectKey(p.machine, p.path), p.name]));
+  // The project a folder is in: itself, or the nearest folder above it that is a project.
+  const projectAt = (/** @type {string} */ folder, /** @type {string | null} */ machine) => {
+    const s = machine ? "/" : sep;
+    for (let at = folder; at; at = at.slice(0, Math.max(0, at.lastIndexOf(s)))) {
+      if (kindOf.has(projectKey(machine, at))) return at;
+    }
+    return null;
+  };
   /** @type {(P & { space?: Space, pkey: string | null, touched: number | null })[]} */
   const rows = open.map(({ space, folders }) => {
     const machine = space.machine ?? null;
-    const madeThere = space.folder && kindOf.has(projectKey(machine, space.folder));
-    const path = madeThere ? space.folder : (folders[0] ?? "");
+    // A space is in the project of the first of its folders that is in one.
+    const path = folders.map((f) => projectAt(f, machine)).find((p) => p !== null) ?? folders[0] ?? "";
     const pkey = path ? projectKey(machine, path) : null;
     const kind = (pkey && kindOf.get(pkey)) || "space";
     const home = homeOf.get(machine) ?? null;
