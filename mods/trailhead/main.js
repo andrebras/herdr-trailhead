@@ -91,6 +91,8 @@ import {
 
 // How many matches show: the best ones, as a fuzzy finder does.
 const SHOWN = 12;
+// The action Tab is bound to while the popup has the keyboard.
+const TAB_ACTION = "trailhead.tab";
 // At most this many folders are looked at per search, so a huge root can't stall it.
 const MAX_FOLDERS = 5000;
 // The projects you picked last, newest first, kept in this mod's storage.
@@ -207,6 +209,11 @@ export default class Trailhead extends View {
       const how = { agent: Boolean(e.secondary), fresh: Boolean(e.shift) };
       this.choose(this.rows()[this.at], cx, how);
     });
+    // Tab is bound as an action in the popup's key context, as Herdr's navigator binds it: as a
+    // plain key press it doesn't reliably reach on_key_down while the input has the keyboard.
+    // The app keymap has no unbind and init runs on every open, so it is bound once per run.
+    const once = /** @type {{ __trailheadTabBound?: number }} */ (globalThis);
+    once.__trailheadTabBound ||= cx.bind_keys([{ keystroke: "tab", action: TAB_ACTION, context: "Trailhead" }]);
     this.input.focus();
     // Not while `herdr-app check` loads the mod, which reloads it and would strand the timer.
     if (!checking()) cx.timer.after(REFOCUS_MS, () => this.input.focus());
@@ -656,6 +663,8 @@ export default class Trailhead extends View {
             .text_color(t.dim)
             .child(r.touched === null ? "" : age(now - r.touched)),
         );
+    // Tab on a machine filters the list to it, as Enter and Space do; on a repo with
+    // worktrees, or one of them, it narrows the list to that repo and its worktrees.
     return v_flex()
       .id("trailhead")
       .track_focus(this.handle)
@@ -665,6 +674,13 @@ export default class Trailhead extends View {
       .gap(10)
       .bg(t.popover)
       .text_size(13)
+      .key_context("Trailhead")
+      .on_action(TAB_ACTION, (_e, cx) => {
+        const r = rows[this.at];
+        if (r && isMachine(r)) return this.lockMachine(r.name, "", cx);
+        const repo = this.worktreesOf(r);
+        if (repo) this.lockRepo(repo, cx);
+      })
       .on_key_down((e, cx) => {
         const k = e.keystroke;
         if (k === "escape") return this.dismiss();
@@ -675,15 +691,10 @@ export default class Trailhead extends View {
           this.choose(r, cx, { fresh: true });
           return;
         }
-        // Tab on a machine filters the list to it, as Enter and Space do; on a repo with
-        // worktrees, or one of them, it narrows the list to that repo and its worktrees. Tab is
-        // kept either way, so it never moves the keyboard out of the input.
-        const r = rows[this.at];
+        // Tab arrives as TAB_ACTION (see init); should a key press come too, it is kept so it
+        // never moves the keyboard out of the input.
         if (k === "tab") {
           cx.stop_propagation();
-          if (r && isMachine(r)) return this.lockMachine(r.name, "", cx);
-          const repo = this.worktreesOf(r);
-          if (repo) this.lockRepo(repo, cx);
           return;
         }
         // Backspace in an empty input removes a filter: the repo first, then the machine.
