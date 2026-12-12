@@ -44,6 +44,7 @@ import {
   checking,
   machines,
   readTextFile,
+  settings,
 } from "herdr";
 import { makePaths } from "./paths.js";
 import { rankIndex, bestIn, ordered, age, positions, pieces, zoxideBonus, keyOf } from "./match.js";
@@ -66,6 +67,7 @@ import {
 import { findProjects, lastChange, projectNames } from "./discover.js";
 import { readRecent, withPick } from "./recent.js";
 import { projectKey } from "./keys.js";
+import { fitRows, FIRST_ROWS } from "./fit.js";
 import {
   LOCAL,
   isMachine,
@@ -89,11 +91,10 @@ import {
 /** @typedef {Row | import("./filter.js").MachineRow} Shown a row as shown: also a machine while "@" is typed */
 /** @typedef {{ sig: string, rows: ListRow[], index?: import("./match.js").RankIndex<ListRow>, scope?: string,
  *   trees?: Set<string>,
- *   shown?: { filter: string, scope: string, rows: Shown[] } }} Built the rows, and what is worked out
- *   from them; `scope` is the filter they were worked out for, `trees` the repos with worktrees */
+ *   shown?: { filter: string, scope: string, count: number, rows: Shown[] } }} Built the rows, and what is
+ *   worked out from them; `scope` is the filter they were worked out for, `count` how many rows
+ *   show, `trees` the repos with worktrees */
 
-// How many matches show: the best ones, as a fuzzy finder does.
-const SHOWN = 12;
 // The action Tab is bound to while the popup has the keyboard.
 const TAB_ACTION = "trailhead.tab";
 // At most this many folders are looked at per search, so a huge root can't stall it.
@@ -114,6 +115,9 @@ const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "�
 const SPIN_MS = 90;
 // Popups take the keyboard a moment after they open; focus is asked for again after this.
 const REFOCUS_MS = 600;
+// The popup grows to its most, 80% of the window (mod.json), when asked for more than that.
+// Herdr then reports that height, and as many rows show as fit in it (fit.js).
+const FILL_PX = 100000;
 
 export default class Trailhead extends View {
   // The fields init() sets. Herdr makes the view first and runs init() after, so these
@@ -128,6 +132,10 @@ export default class Trailhead extends View {
   at;
   /** @type {string | null} the selected row's key, so it stays selected when the list updates */
   selected;
+  /** @type {number | null} the popup's height as Herdr reports it; null until the first layout */
+  height;
+  /** @type {number} how many rows show: the best ones, as a fuzzy finder does (fit.js) */
+  shown;
   /** @type {Prepared[] | null} the projects; null until the first search when none were kept */
   repos;
   /** @type {Map<string, number>} project key → seconds since 1970 of its last commit, checkout or pull */
@@ -172,6 +180,8 @@ export default class Trailhead extends View {
     this.repo = null;
     this.at = 0;
     this.selected = null;
+    this.height = null;
+    this.shown = FIRST_ROWS;
     // The list from last time draws in the first frame; nothing is read from disk before it.
     // Projects of a machine that was removed from Herdr are dropped.
     const stored = readKept(storageGet(KEPT_KEY));
@@ -409,8 +419,9 @@ export default class Trailhead extends View {
     const rows = this.allRows();
     const built = /** @type {Built} */ (this.built);
     const scope = `${this.machine ?? ""}|${this.repo?.key ?? ""}`;
-    if (built.shown?.filter !== this.filter || built.shown.scope !== scope)
-      built.shown = { filter: this.filter, scope, rows: this.pick(rows, built, scope) };
+    const old = built.shown;
+    if (old?.filter === this.filter && old.scope === scope && old.count === this.shown) return old.rows;
+    built.shown = { filter: this.filter, scope, count: this.shown, rows: this.pick(rows, built, scope) };
     return built.shown.rows;
   }
 
@@ -431,19 +442,19 @@ export default class Trailhead extends View {
     const rows = this.repo === null ? mine : inRepo(mine, this.repo.key);
     const typed = this.filter.trim();
     const f = typed.toLowerCase();
-    if (!f && this.repo === null) return ordered(rows, this.recent, this.current, SHOWN);
+    if (!f && this.repo === null) return ordered(rows, this.recent, this.current, this.shown);
     // In a repo's view the repo comes first, then its worktrees.
-    if (!f) return repoFirst(rows, (rest, n) => ordered(rest, this.recent, this.current, n), SHOWN);
+    if (!f) return repoFirst(rows, (rest, n) => ordered(rest, this.recent, this.current, n), this.shown);
     // A typed path is a folder on this computer, so not while another machine is the filter.
     const here = this.machine === null || this.machine === LOCAL;
-    if (here && isPath(typed)) return pathRows(rows, trim(expand(typed)), paths(), SHOWN);
+    if (here && isPath(typed)) return pathRows(rows, trim(expand(typed)), paths(), this.shown);
     // The current space was only saved for jumping back; it gets no recent-pick bonus.
     const picks = this.recent.filter((k) => k !== this.current);
     if (built.scope !== scope) built.index = undefined;
     built.scope = scope;
     built.index ??= rankIndex(rows, short, picks, this.zoxide);
-    const best = bestIn(built.index, f, SHOWN);
-    return this.repo === null ? best : repoFirst(best, (rest) => rest, SHOWN);
+    const best = bestIn(built.index, f, this.shown);
+    return this.repo === null ? best : repoFirst(best, (rest) => rest, this.shown);
   }
 
   /**
@@ -535,6 +546,10 @@ export default class Trailhead extends View {
 
   render() {
     const t = palette();
+    // The error bar: one line, the most recent problem first, with how many more there are.
+    const errors = [this.problem, ...this.problems, ...this.remoteProblems.values()].filter((e) => e !== null);
+    const errorLine = errors.length > 1 ? `${errors[0]} (and ${errors.length - 1} more)` : (errors[0] ?? "");
+    this.shown = fitRows(this.height, settings().zoom, errorLine !== "");
     const rows = this.rows();
     // Keep the selected row selected when the list updates under it.
     const was = this.selected === null ? -1 : rows.findIndex((r) => keyOf(r) === this.selected);
@@ -550,13 +565,10 @@ export default class Trailhead extends View {
           : this.filter.trim()
             ? "No project matches. Type a path (~/code/app) to open any folder."
             : 'No projects found. Set "roots" in trailhead.json in Herdr\'s folder to the folders that hold them.';
-    // The error bar: one line, the most recent problem first, with how many more there are.
-    const errors = [this.problem, ...this.problems, ...this.remoteProblems.values()].filter((e) => e !== null);
     // The Machine column shows only once another machine is connected, and not while the list
     // is filtered to one machine or narrowed to one repo (which is on one machine).
     const connected = this.connected();
     const machineColumn = connected && this.machine === null && this.repo === null;
-    const errorLine = errors.length > 1 ? `${errors[0]} (and ${errors.length - 1} more)` : (errors[0] ?? "");
     const agentName = base(this.settings.agent[0] ?? "agent");
     const missing = this.missing !== null && this.missing === this.filter.trim();
     const now = Date.now() / 1000;
@@ -683,18 +695,29 @@ export default class Trailhead extends View {
             .text_color(t.dim)
             .child(r.touched === null ? "" : age(now - r.touched)),
         );
+    // The popup's height: draw again only when the number of rows that fit changes, as the
+    // list draws on every agent status change already and Herdr stops a draw that runs long.
+    const resized = (
+      /** @type {{ width: number, height: number }} */ size,
+      /** @type {import("gpui-kit").Context} */ cx,
+    ) => {
+      this.height = size.height;
+      if (fitRows(size.height, settings().zoom, errorLine !== "") !== this.shown) cx.notify();
+    };
     // Tab on a machine filters the list to it, as Enter and Space do; on a repo with
     // worktrees, or one of them, it narrows the list to that repo and its worktrees.
     return v_flex()
       .id("trailhead")
       .track_focus(this.handle)
       .w_full()
+      .h(FILL_PX)
       .min_h(0)
       .p(18)
       .gap(10)
       .bg(t.popover)
       .text_size(13)
       .key_context("Trailhead")
+      .on_size_change(resized)
       .on_modifiers_changed((e, cx) => {
         // Alt (or Shift) and Cmd (Ctrl on Linux and Windows) change what Enter does; the
         // selected row's mark follows them.
@@ -786,6 +809,8 @@ export default class Trailhead extends View {
       .child(
         v_flex()
           .id("th-list")
+          .flex_1()
+          .min_h(0)
           .mb(6)
           .when(rows.length === 0, (el) => el.child(div().px(14).py(8).text_size(12).text_color(t.dim).child(empty)))
           .children(rows.map(row)),
