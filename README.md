@@ -101,7 +101,7 @@ Trailhead finds projects on disk with nothing else to install, and never closes 
 
 - **Finding.** It walks each root `depth` levels down: a `.git` folder marks a repo, a `.git` file a worktree. It skips hidden folders and `node_modules`, and stops after 5,000 folders. Git's own list of each repo's worktrees adds those in hidden folders, such as `.claude/worktrees/`.
 - **Last change.** The last entry in the repo's reflog, git's log of commits, checkouts and pulls.
-- **Order.** Empty search: the previous project, open spaces, recent picks, the rest by last change. Typed: a fuzzy match on the name, then the path. It shows the best 12 rows.
+- **Order.** Empty search: the previous project, open spaces, recent picks, the rest by last change. Typed: a fuzzy match on the name, then the path. It shows the best rows, as many as fit in the popup (5 to 20).
 - **Other machines.** Through Herdr, it runs one small `sh` script on each connected machine, with a 2-second limit. Their rows show no age, and hide while the machine can't be reached.
 
 [RECIPE.md](RECIPE.md) has the full rules.
