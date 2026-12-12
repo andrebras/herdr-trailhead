@@ -4,7 +4,7 @@
 // makes a new space even if one is open; Cmd+Enter (Ctrl+Enter on Linux and Windows) also
 // starts the agent there. With nothing typed: the project you were in before (so Enter jumps
 // back), open spaces (needs you, done, working, then idle), recent picks, the rest by last change, and the current space last.
-// Each row shows its space's agent status (a dot, and in words: working 4m, needs you, done), its kind (repo, worktree, folder) and when it last
+// Each row shows its space's agent status (a dot, a spinner while working, and in words: working 4m, needs you, done), its kind (repo, worktree, folder) and when it last
 // changed (its reflog's last entry: a commit, checkout or pull). A typed path to a folder
 // (~/code/foo) opens that folder. It never makes folders and never closes a space.
 //
@@ -105,6 +105,10 @@ const SCAN_SECONDS = 2;
 const CHECK_MS = 3000;
 // Alt+Enter also reaches the input as Enter; an Enter this soon after it is the same press.
 const SAME_PRESS_MS = 300;
+// A working space's dot spins through these, one every SPIN_MS. Herdr runs the animation
+// itself, so it costs no renders.
+const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
+const SPIN_MS = 90;
 // Popups take the keyboard a moment after they open; focus is asked for again after this.
 const REFOCUS_MS = 600;
 
@@ -559,11 +563,13 @@ export default class Trailhead extends View {
     if (this.worktreesOf(rows[this.at])) footer.push(mac ? "⇥ worktrees" : "Tab worktrees");
     if (this.machine !== null || this.repo !== null) footer.push(mac ? "⌫ remove filter" : "Backspace remove filter");
     footer.push("Esc close");
-    // The status dot: an open space in its agents' colour (accent with none), a typed folder +,
-    // a machine @.
+    // The status dot: an open space in its agents' colour (accent with none), spinning while
+    // they work; a typed folder +, a machine @.
     const dot = (/** @type {Shown} */ r) => {
       if (isMachine(r)) return div().w(12).flex_none().text_color(t.accent).child("@");
       const status = isTyped(r) ? null : (r.space?.status ?? null);
+      if (status === "working")
+        return div().w(12).flex_none().text_color(t.working).frames(SPIN, SPIN_MS).child(SPIN[0]);
       if (!isTyped(r) && r.space)
         return div()
           .w(12)

@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - An open space's row says what its agents are doing, in their colour: `working 4m`, `needs you` or `done`. Idle spaces still show their kind.
+- A working space's dot spins, so you can tell at a glance which agents are still busy.
 
 ### Changed
 
