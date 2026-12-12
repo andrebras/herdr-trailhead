@@ -232,3 +232,65 @@ export function pathRows(rows, path, { join, short }, shown) {
   const typed = { kind: "typed", name: short(path), path, touched: null };
   return [same ?? typed, ...inside].slice(0, shown);
 }
+
+/**
+ * The parts of an agent that Trailhead uses (Herdr's AgentInfo has more).
+ * @typedef {{ space: string, status: "working" | "blocked" | "done" | "idle",
+ *   since: number | null, title: string, app: string | null, program: { name: string } }} Agent
+ */
+
+// Which agent's task a row shows when a space has several: the one that most needs you.
+const URGENCY = { blocked: 0, done: 1, working: 2, idle: 3 };
+
+/**
+ * A word that is only decoration: agents put spinner frames, icon glyphs and status marks
+ * ("✳", "π >") ahead of their task in the terminal's title.
+ * @param {string} word
+ */
+const isMark = (word) => !/[\p{L}\p{N}]/u.test(word) || (word.length === 1 && word.charCodeAt(0) > 127);
+
+/**
+ * What an agent is working on, from its terminal's title without the leading marks; "" when
+ * the title only names the program.
+ * @param {Agent} agent
+ * @returns {string}
+ */
+export function taskOf(agent) {
+  // Braille (spinner frames) and the private-use areas (icon fonts) are never text.
+  const words = agent.title
+    .replace(/[⠀-⣿-\u{F0000}-\u{10FFFF}]/gu, " ")
+    .split(/\s+/)
+    .filter(Boolean);
+  const start = words.findIndex((w) => !isMark(w));
+  const task = start < 0 ? "" : words.slice(start).join(" ");
+  return task === agent.app || task === agent.program.name ? "" : task;
+}
+
+/**
+ * The grey text after an open space's name: the task of its agent that most needs you (the
+ * latest to change among equals), and "+N" for its other agents; "" when none has a task.
+ * @param {Agent[]} agents the space's agents
+ * @returns {string}
+ */
+export function taskText(agents) {
+  const byUrgency = [...agents].sort(
+    (a, b) => URGENCY[a.status] - URGENCY[b.status] || (b.since ?? 0) - (a.since ?? 0),
+  );
+  for (const agent of byUrgency) {
+    const task = taskOf(agent);
+    if (task) return agents.length > 1 ? `${task}  +${agents.length - 1}` : task;
+  }
+  return "";
+}
+
+/**
+ * Each open space's agents, by space id.
+ * @param {Agent[]} agents
+ * @returns {Map<string, Agent[]>}
+ */
+export function agentsBySpace(agents) {
+  /** @type {Map<string, Agent[]>} */
+  const by = new Map();
+  for (const a of agents) by.set(a.space, [...(by.get(a.space) ?? []), a]);
+  return by;
+}

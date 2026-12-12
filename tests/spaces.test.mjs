@@ -8,6 +8,9 @@ import {
   preparer,
   pathRows,
   statusText,
+  taskOf,
+  taskText,
+  agentsBySpace,
 } from "../mods/trailhead/spaces.js";
 import { makePaths } from "../mods/trailhead/paths.js";
 import { projectKey } from "../mods/trailhead/keys.js";
@@ -230,4 +233,57 @@ test("an open space says what its agents are doing", () => {
   const two = [tab(now - 4 * 60_000), tab(now - 9 * 60_000), tab(null)];
   assert.equal(statusText(space("s", "/h", { status: "working", tabs: two }), now), "working 9m");
   assert.equal(statusText(space("s", "/h", { status: "working" }), now), "working");
+});
+
+const agent = (title, extra = {}) => ({
+  space: "s",
+  status: "idle",
+  since: 0,
+  title,
+  app: "claude-code",
+  program: { name: "Claude Code" },
+  ...extra,
+});
+
+test("taskOf drops spinner frames, icon glyphs and status marks before the task", () => {
+  assert.equal(taskOf(agent("⠋ Fix the login form")), "Fix the login form");
+  assert.equal(taskOf(agent("✳ Fix the login form")), "Fix the login form");
+  assert.equal(taskOf(agent("π > Fix the login form")), "Fix the login form");
+  assert.equal(taskOf(agent("\uE0A0 Fix the login form")), "Fix the login form");
+  assert.equal(taskOf(agent("  Fix   the login form ")), "Fix the login form");
+});
+
+test("taskOf is empty when the title only names the program", () => {
+  assert.equal(taskOf(agent("✳ Claude Code")), "");
+  assert.equal(taskOf(agent("claude-code")), "");
+  assert.equal(taskOf(agent("⠋")), "");
+  assert.equal(taskOf(agent("")), "");
+});
+
+test("taskText shows the task of the agent that most needs you, and how many others there are", () => {
+  assert.equal(taskText([]), "");
+  assert.equal(taskText([agent("Write docs")]), "Write docs");
+  const agents = [
+    agent("Write docs", { status: "working" }),
+    agent("Fix the build", { status: "blocked" }),
+    agent("Tidy up", { status: "done" }),
+  ];
+  assert.equal(taskText(agents), "Fix the build  +2");
+});
+
+test("taskText prefers the latest to change among equals, and skips agents with no task", () => {
+  const older = agent("Older", { status: "done", since: 1 });
+  const newer = agent("Newer", { status: "done", since: 2 });
+  assert.equal(taskText([older, newer]), "Newer  +1");
+  assert.equal(taskText([agent("Claude Code", { status: "blocked" }), older]), "Older  +1");
+  assert.equal(taskText([agent("Claude Code"), agent("⠋")]), "");
+});
+
+test("agentsBySpace groups agents by their space's id", () => {
+  const a = agent("A", { space: "s1" });
+  const b = agent("B", { space: "s2" });
+  const c = agent("C", { space: "s1" });
+  const by = agentsBySpace([a, b, c]);
+  assert.deepEqual(by.get("s1"), [a, c]);
+  assert.deepEqual(by.get("s2"), [b]);
 });
