@@ -115,7 +115,7 @@ const SPIN = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "�
 const SPIN_MS = 90;
 // Popups take the keyboard a moment after they open; focus is asked for again after this.
 const REFOCUS_MS = 600;
-// The popup grows to its most, 80% of the window (mod.json), when asked for more than that.
+// The popup grows to its most, 60% of the window (mod.json), when asked for more than that.
 // Herdr then reports that height, and as many rows show as fit in it (fit.js).
 const FILL_PX = 100000;
 
