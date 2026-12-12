@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The list shows as many projects as fit in the popup, from 5 to 20, instead of always 12. The popup now takes 80% of the window's height, with the key hints at its bottom.
+
 ## [0.3.0] - 2026-12-12
 
 ### Added
