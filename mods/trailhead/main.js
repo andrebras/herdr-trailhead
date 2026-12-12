@@ -4,7 +4,7 @@
 // makes a new space even if one is open; Cmd+Enter (Ctrl+Enter on Linux and Windows) also
 // starts the agent there. With nothing typed: the project you were in before (so Enter jumps
 // back), open spaces (needs you, done, working, then idle), recent picks, the rest by last change, and the current space last.
-// Each row shows its space's agent status (a dot, a spinner while working, and in words: working 4m, needs you, done), its kind (repo, worktree, folder) and when it last
+// Each row shows its space's agent status (a dot, a spinner while working, and in words: working 4m, needs you, done), its agent's task in grey, its kind (repo, worktree, folder) and when it last
 // changed (its reflog's last entry: a commit, checkout or pull). A typed path to a folder
 // (~/code/foo) opens that folder. It never makes folders and never closes a space.
 //
@@ -33,6 +33,7 @@ import { platform } from "os";
 import {
   spaces,
   panes,
+  agents,
   run,
   theme,
   props,
@@ -59,6 +60,8 @@ import {
   pathRows,
   isTyped,
   statusText,
+  taskText,
+  agentsBySpace,
 } from "./spaces.js";
 import { findProjects, lastChange, projectNames } from "./discover.js";
 import { readRecent, withPick } from "./recent.js";
@@ -605,8 +608,15 @@ export default class Trailhead extends View {
       if (isTyped(r) || isMachine(r)) return r.name;
       return sub(r) ? (r.branch ?? base(r.path)) : r.label;
     };
-    const name = (/** @type {Shown} */ r) =>
-      h_flex()
+    // After the name, in grey: what the space's agent is working on (see taskText).
+    const bySpace = agentsBySpace(agents());
+    const task = (/** @type {Shown} */ r) => {
+      const space = spaceOf(r);
+      return space ? taskText(bySpace.get(space.id) ?? []) : "";
+    };
+    const name = (/** @type {Shown} */ r) => {
+      const doing = task(r);
+      return h_flex()
         .flex_1()
         .min_w(0)
         .overflow_hidden()
@@ -617,7 +627,11 @@ export default class Trailhead extends View {
               ? div().flex_none().font_semibold().text_color(t.accent).child(p.text)
               : div().flex_none().child(p.text),
           ),
+        )
+        .when(doing !== "", (el) =>
+          el.child(div().ml(8).flex_1().min_w(0).truncate().text_size(11.5).text_color(t.dim).child(doing)),
         );
+    };
     // A filter, before the input.
     const pill = (/** @type {string} */ text) =>
       div().flex_none().px(6).py(1).rounded(5).bg(t.hover).text_size(11.5).text_color(t.foreground).child(text);
