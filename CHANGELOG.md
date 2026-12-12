@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-12
+
 ### Changed
 
 - The popup now takes at most 60% of the window's height instead of 80%, so it covers less of the screen. On a window where it showed 19 projects, it now shows about 13.
@@ -70,7 +72,8 @@ The first release.
 - Without `roots`, the usual code folders you have are searched, such as `~/code` or `~/projects`, and the ones you don't have are skipped quietly.
 - One red line at the top of the popup for a bad setting, a root it can't read, another machine it couldn't search, or an agent that isn't installed.
 
-[Unreleased]: https://github.com/andrebras/herdr-trailhead/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/andrebras/herdr-trailhead/compare/v0.3.2...HEAD
+[0.3.2]: https://github.com/andrebras/herdr-trailhead/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/andrebras/herdr-trailhead/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/andrebras/herdr-trailhead/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/andrebras/herdr-trailhead/compare/v0.1.0...v0.2.0
