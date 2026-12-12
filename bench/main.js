@@ -7,7 +7,8 @@ import { rankIndex, bestIn, ordered } from "./match.js";
 import { benchRows } from "./rows.js";
 import { CASE } from "./case.js";
 
-const SHOWN = 12;
+// The most rows the list shows (MAX_ROWS in fit.js), so the slowest case is timed.
+const SHOWN = 20;
 const { rows, recent } = benchRows();
 const show = (/** @type {string} */ p) => p;
 

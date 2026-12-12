@@ -21,6 +21,7 @@
     "mods/trailhead/spaces.js",
     "mods/trailhead/discover.js",
     "mods/trailhead/recent.js",
-    "mods/trailhead/filter.js"
+    "mods/trailhead/filter.js",
+    "mods/trailhead/fit.js"
   ]
 }

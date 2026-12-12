@@ -16,7 +16,7 @@ test("ranking 5,000 rows takes under 16 ms per key", () => {
   let worst = 0;
   for (let n = 1; n <= typed.length; n++) {
     const start = performance.now();
-    bestIn(index, typed.slice(0, n), 12);
+    bestIn(index, typed.slice(0, n), 20);
     worst = Math.max(worst, performance.now() - start);
   }
   assert.ok(worst < 16, `slowest key took ${worst.toFixed(1)} ms`);
@@ -24,7 +24,7 @@ test("ranking 5,000 rows takes under 16 ms per key", () => {
 
 test("the order with nothing typed takes under 16 ms for 5,000 rows", () => {
   const start = performance.now();
-  ordered(rows, recent, null, 12);
+  ordered(rows, recent, null, 20);
   const took = performance.now() - start;
   assert.ok(took < 16, `took ${took.toFixed(1)} ms`);
 });
