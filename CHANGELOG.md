@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- The popup now takes at most 60% of the window's height instead of 80%, so it covers less of the screen. On a window where it showed 19 projects, it now shows about 13.
+
 ## [0.3.1] - 2026-12-12
 
 ### Changed
