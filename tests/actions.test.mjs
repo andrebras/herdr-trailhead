@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { command, installedCheck, checkedProgram } from "../mods/trailhead/actions.js";
+import { command, installedCheck, checkedProgram, markOf } from "../mods/trailhead/actions.js";
 
 const project = { path: "/h/code/acme", name: "acme" };
 const space = { id: "sp1" };
@@ -61,4 +61,13 @@ test("an agent under ~ is found, and starts with ~ expanded", () => {
   assert.equal(checkedProgram("sh", false, runCheck("sh", home)), "sh");
   assert.equal(checkedProgram("~/bin/nope", false, runCheck("~/bin/nope", home)), null);
   assert.equal(checkedProgram("claude", true, { code: 0, stdout: "C:\\x\\claude.exe\r\n" }), "claude");
+});
+
+test("markOf says what Enter does on a row: go to its space, make one, or start the agent", () => {
+  assert.equal(markOf(true, {}), "status");
+  assert.equal(markOf(false, {}), "new");
+  assert.equal(markOf(true, { fresh: true }), "new");
+  assert.equal(markOf(false, { fresh: true }), "new");
+  assert.equal(markOf(true, { agent: true }), "agent");
+  assert.equal(markOf(false, { agent: true, fresh: true }), "agent");
 });
