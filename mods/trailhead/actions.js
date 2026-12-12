@@ -22,6 +22,19 @@ export function command(project, space, how) {
   return { name: "space.new", args: { folder: project.path, name: project.name, ...argv, ...machine } };
 }
 
+/**
+ * What the mark before a row shows, so it says what Enter does there: "status" (go to its open
+ * space: the space's status dot), "new" (make a space: +) or "agent" (start the agent: ▶).
+ * `how` is the keys held down, as for command.
+ * @param {boolean} open whether the project has an open space
+ * @param {{ fresh?: boolean, agent?: boolean }} how
+ * @returns {"status" | "new" | "agent"}
+ */
+export function markOf(open, how) {
+  if (how.agent) return "agent";
+  return open && !how.fresh ? "status" : "new";
+}
+
 // sh's `command -v` finds a program on PATH or by its path. A leading ~ is expanded to that
 // machine's home first (Herdr starts the agent without a shell that would expand it), and the
 // program is printed back as it should be started.

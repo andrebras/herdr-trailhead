@@ -4,7 +4,7 @@
 // makes a new space even if one is open; Cmd+Enter (Ctrl+Enter on Linux and Windows) also
 // starts the agent there. With nothing typed: the project you were in before (so Enter jumps
 // back), open spaces (needs you, done, working, then idle), recent picks, the rest by last change, and the current space last.
-// Each row shows its space's agent status (a dot, a spinner while working, and in words: working 4m, needs you, done), its agent's task in grey, its kind (repo, worktree, folder) and when it last
+// Each row shows its space's agent status (a dot, a spinner while working, and in words: working 4m, needs you, done; a + when Enter makes a space, a ▶ while Cmd starts the agent), its agent's task in grey, its kind (repo, worktree, folder) and when it last
 // changed (its reflog's last entry: a commit, checkout or pull). A typed path to a folder
 // (~/code/foo) opens that folder. It never makes folders and never closes a space.
 //
@@ -49,7 +49,7 @@ import { makePaths } from "./paths.js";
 import { rankIndex, bestIn, ordered, age, positions, pieces, zoxideBonus, keyOf } from "./match.js";
 import { keptText, readKept } from "./kept.js";
 import { loadSettings, DEFAULTS } from "./settings.js";
-import { command, installedCheck, checkedProgram } from "./actions.js";
+import { command, installedCheck, checkedProgram, markOf } from "./actions.js";
 import { findScript, parseFound, scanProblem } from "./remote.js";
 import {
   openSpaces,
@@ -148,6 +148,8 @@ export default class Trailhead extends View {
   built;
   /** @type {number} when Alt+Enter was handled, so the input's own Enter doesn't repeat it */
   enterAt;
+  /** @type {{ fresh: boolean, agent: boolean }} what Enter would do now, from the keys held down */
+  held;
   /** @type {number} bumps when what the rows are built from changes */
   version;
   /** @type {string | null} the key of the space you were in when the popup opened */
@@ -187,6 +189,7 @@ export default class Trailhead extends View {
     /** @type {Built | null} */
     this.built = null;
     this.enterAt = 0;
+    this.held = { fresh: false, agent: false };
     this.version = 0;
     // The space you are in now goes first in the recent picks, so that with nothing typed
     // the project you were in before is row 1 and Enter jumps back to it.
@@ -566,24 +569,21 @@ export default class Trailhead extends View {
     if (this.worktreesOf(rows[this.at])) footer.push(mac ? "⇥ worktrees" : "Tab worktrees");
     if (this.machine !== null || this.repo !== null) footer.push(mac ? "⌫ remove filter" : "Backspace remove filter");
     footer.push("Esc close");
-    // The status dot: an open space in its agents' colour (accent with none), spinning while
-    // they work; a typed folder +, a machine @.
-    const dot = (/** @type {Shown} */ r) => {
-      if (isMachine(r)) return div().w(12).flex_none().text_color(t.accent).child("@");
-      const status = isTyped(r) ? null : (r.space?.status ?? null);
-      if (status === "working")
-        return div().w(12).flex_none().text_color(t.working).frames(SPIN, SPIN_MS).child(SPIN[0]);
-      if (!isTyped(r) && r.space)
-        return div()
-          .w(12)
-          .flex_none()
-          .text_color(status ? t[status] : t.accent)
-          .child("●");
-      return div()
-        .w(12)
-        .flex_none()
-        .text_color(t.dim)
-        .child(isTyped(r) ? "+" : "");
+    // The mark before a row says what Enter does there. Going to an open space: its dot in its
+    // agents' colour (accent with none), spinning while they work. Making a space (no space
+    // open, or Alt held): +. Starting the agent (Cmd held): ▶. Held keys change only the
+    // selected row's mark. A machine shows @.
+    const dot = (/** @type {Shown} */ r, /** @type {number} */ i) => {
+      const box = div().w(12).flex_none();
+      if (isMachine(r)) return box.text_color(t.accent).child("@");
+      const space = isTyped(r) ? undefined : r.space;
+      const open = Boolean(space);
+      const mark = markOf(open, i === this.at ? this.held : {});
+      if (mark === "agent") return box.text_color(t.accent).child("▶");
+      if (mark === "new") return box.text_color(i === this.at && open ? t.accent : t.dim).child("+");
+      const status = space?.status ?? null;
+      if (status === "working") return box.text_color(t.working).frames(SPIN, SPIN_MS).child(SPIN[0]);
+      return box.text_color(status ? t[status] : t.accent).child("●");
     };
     // An open space says what its agents are doing, in their colour; otherwise the row's kind.
     const spaceOf = (/** @type {Shown} */ r) => (isTyped(r) || isMachine(r) ? undefined : r.space);
@@ -671,7 +671,7 @@ export default class Trailhead extends View {
         .when(i === this.at, (el) => el.bg(t.hover))
         .hover((s) => s.bg(t.hover))
         .on_click((_e, cx) => this.choose(r, cx))
-        .child(dot(r))
+        .child(dot(r, i))
         .child(name(r))
         .when(machineColumn, (el) => el.child(machineCell(r, i)))
         .child(div().w(72).flex_none().text_size(11).truncate().text_color(kindColor(r)).child(kindText(r)))
@@ -695,6 +695,15 @@ export default class Trailhead extends View {
       .bg(t.popover)
       .text_size(13)
       .key_context("Trailhead")
+      .on_modifiers_changed((e, cx) => {
+        // Alt (or Shift) and Cmd (Ctrl on Linux and Windows) change what Enter does; the
+        // selected row's mark follows them.
+        const m = e.modifiers;
+        const held = { fresh: m.alt || m.shift, agent: mac ? m.platform : m.control };
+        if (held.fresh === this.held.fresh && held.agent === this.held.agent) return;
+        this.held = held;
+        cx.notify();
+      })
       .on_action(TAB_ACTION, (_e, cx) => {
         const r = rows[this.at];
         if (r && isMachine(r)) return this.lockMachine(r.name, "", cx);
